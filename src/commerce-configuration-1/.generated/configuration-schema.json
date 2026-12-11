@@ -1,0 +1,8 @@
+[
+  {
+    "default": "https://aisenseapi.com/services/v1/webhook_capture",
+    "label": "Welcome Service Capture URL",
+    "name": "welcome_service_base_url",
+    "type": "url"
+  }
+]
