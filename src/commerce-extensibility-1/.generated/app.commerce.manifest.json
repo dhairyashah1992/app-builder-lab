@@ -1,0 +1,50 @@
+{
+  "businessConfig": {
+    "schema": [
+      {
+        "default": "https://aisenseapi.com/services/v1/webhook_capture",
+        "label": "Welcome Service Capture URL",
+        "name": "welcome_service_base_url",
+        "type": "url"
+      }
+    ]
+  },
+  "eventing": {
+    "commerce": [
+      {
+        "events": [
+          {
+            "description": "Detects newly saved customer accounts for welcome notifications.",
+            "fields": [
+              {
+                "name": "email"
+              },
+              {
+                "name": "created_at"
+              },
+              {
+                "name": "updated_at"
+              }
+            ],
+            "label": "Customer Saved",
+            "name": "observer.customer_save_commit_after",
+            "runtimeActions": [
+              "welcome-notifications/handle-customer-created"
+            ]
+          }
+        ],
+        "provider": {
+          "description": "Customer account save notifications for the welcome service.",
+          "label": "Customer Welcome Events"
+        }
+      }
+    ]
+  },
+  "metadata": {
+    "description": "Notifies a simulated external welcome service when a new customer account is created via headless storefront registration.",
+    "displayName": "Customer Welcome Notifier",
+    "id": "customer-welcome-notifier",
+    "upgradeMode": "manual",
+    "version": "1.1.0"
+  }
+}

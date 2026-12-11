@@ -1,0 +1,26 @@
+{
+  "name": "customer-welcome-notifier",
+  "version": "1.1.0",
+  "private": true,
+  "dependencies": {
+    "@adobe/aio-commerce-lib-app": "^2.0.0",
+    "@adobe/aio-commerce-lib-config": "^1.10.0",
+    "@adobe/aio-commerce-sdk": "^2.1.1",
+    "@ljharb/tsconfig": "^0.2.3",
+    "ts-loader": "^9.6.2",
+    "typescript": "^6.0.3"
+  },
+  "devDependencies": {
+    "@tsconfig/bases": "^1.0.30"
+  },
+  "description": "Notifies a simulated external welcome service when a new customer account is created via headless storefront registration.",
+  "scripts": {
+    "typecheck:actions": "tsc --noEmit -p tsconfig.json",
+    "typecheck": "npm run typecheck:actions",
+    "test": "node --experimental-strip-types --test src/commerce-extensibility-1/actions/handle-customer-created/index.test.ts src/commerce-extensibility-1/actions/handle-customer-created/aisenseClient.test.ts",
+    "postinstall": "npx aio-commerce-lib-app hooks postinstall"
+  },
+  "imports": {
+    "#app.commerce.config": "./src/commerce-extensibility-1/.generated/app.commerce.config.js"
+  }
+}
