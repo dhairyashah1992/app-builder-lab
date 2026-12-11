@@ -6,6 +6,9 @@
     "@adobe/aio-commerce-lib-app": "^2.0.0",
     "@adobe/aio-commerce-lib-config": "^1.10.0",
     "@adobe/aio-commerce-sdk": "^2.1.1",
+    "@adobe/aio-lib-core-auth": "^1.2.0",
+    "@adobe/aio-lib-db": "^1.1.0",
+    "@adobe/aio-lib-state": "^5.4.0",
     "@ljharb/tsconfig": "^0.2.3",
     "ts-loader": "^9.6.2",
     "typescript": "^6.0.3"
@@ -17,7 +20,7 @@
   "scripts": {
     "typecheck:actions": "tsc --noEmit -p tsconfig.json",
     "typecheck": "npm run typecheck:actions",
-    "test": "node --experimental-strip-types --test src/commerce-extensibility-1/actions/handle-customer-created/index.test.ts src/commerce-extensibility-1/actions/handle-customer-created/aisenseClient.test.ts",
+    "test": "node --experimental-strip-types --test \"src/**/*.test.ts\"",
     "postinstall": "npx aio-commerce-lib-app hooks postinstall"
   },
   "imports": {

@@ -17,9 +17,16 @@ export default defineConfig({
         name: "observer.customer_save_commit_after",
         label: "Customer Saved",
         description: "Detects newly saved customer accounts for welcome notifications.",
-        fields: [{ name: "email" }, { name: "created_at" }, { name: "updated_at" }],
+        fields: [{ name: "entity_id" }, { name: "email" }, { name: "created_at" }, { name: "updated_at" }],
         runtimeActions: ["welcome-notifications/handle-customer-created"],
       }],
+    }],
+  },
+  installation: {
+    customInstallationSteps: [{
+      name: "create-delivery-history-indexes",
+      description: "Creates the Database Storage indexes for welcome-delivery history (unique attempt ID, customer newest-first).",
+      script: "./src/commerce-extensibility-1/installation/create-history-indexes.ts",
     }],
   },
   businessConfig: {

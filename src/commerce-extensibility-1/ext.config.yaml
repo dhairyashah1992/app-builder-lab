@@ -60,6 +60,8 @@ runtimeManifest:
           function: actions/handle-customer-created/index.js
           web: "no"
           runtime: nodejs:24
+          inputs:
+            CUSTOMER_KEY_SECRET: $CUSTOMER_KEY_SECRET
           annotations:
             require-adobe-auth: false
             include-ims-credentials: true
