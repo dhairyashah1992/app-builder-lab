@@ -62,3 +62,4 @@ runtimeManifest:
           runtime: nodejs:24
           annotations:
             require-adobe-auth: false
+            include-ims-credentials: true
