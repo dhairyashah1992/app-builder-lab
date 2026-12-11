@@ -1,0 +1,30 @@
+web: web-src
+
+# The [pre-app-build, pre-app-dev, pre-app-run] hooks are auto-generated. Do not remove or manually edit.
+hooks:
+  pre-app-build: EXTENSION=backend-ui/2 npx aio-commerce-lib-app hooks pre-app-build
+  pre-app-dev: EXTENSION=backend-ui/2 npx aio-commerce-lib-app hooks pre-app-dev
+  pre-app-run: EXTENSION=backend-ui/2 npx aio-commerce-lib-app hooks pre-app-run
+
+operations:
+  view:
+    - type: web
+      impl: index.html
+
+runtimeManifest:
+  packages:
+    welcome-history:
+      license: Apache-2.0
+      actions:
+        get-delivery-history:
+          function: actions/get-delivery-history/index.js
+          web: "yes"
+          runtime: nodejs:24
+          inputs:
+            LOG_LEVEL: $LOG_LEVEL
+            CUSTOMER_KEY_SECRET: $CUSTOMER_KEY_SECRET
+          annotations:
+            # IMS token required at the gateway; Commerce ACL checked in the action.
+            require-adobe-auth: true
+            include-ims-credentials: true
+            final: true

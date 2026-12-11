@@ -1,4 +1,5 @@
 import { defineConfig } from "@adobe/aio-commerce-lib-app/config";
+import { MENU_CUSTOMERS } from "@adobe/aio-commerce-lib-admin-ui/menu";
 
 export default defineConfig({
   metadata: {
@@ -21,6 +22,16 @@ export default defineConfig({
         runtimeActions: ["welcome-notifications/handle-customer-created"],
       }],
     }],
+  },
+  adminUi: {
+    menu: {
+      id: "welcome_delivery_history",
+      label: "Welcome Delivery History",
+      description: "Read-only history of welcome notification attempts per customer.",
+      pageTitle: "Welcome Delivery History",
+      parentMenu: MENU_CUSTOMERS,
+      aclProtected: true,
+    },
   },
   installation: {
     customInstallationSteps: [{

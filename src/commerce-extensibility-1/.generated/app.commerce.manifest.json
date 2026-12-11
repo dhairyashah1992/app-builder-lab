@@ -1,4 +1,14 @@
 {
+  "adminUi": {
+    "menu": {
+      "aclProtected": true,
+      "description": "Read-only history of welcome notification attempts per customer.",
+      "id": "welcome_delivery_history",
+      "label": "Welcome Delivery History",
+      "pageTitle": "Welcome Delivery History",
+      "parentMenu": "customers"
+    }
+  },
   "businessConfig": {
     "schema": [
       {

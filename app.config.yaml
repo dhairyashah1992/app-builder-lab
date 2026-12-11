@@ -13,3 +13,7 @@ extensions:
   # This extension is required for business configuration. Do not remove.
   commerce/configuration/1:
     $include: src/commerce-configuration-1/ext.config.yaml
+
+  # Admin UI SDK (V2) page: read-only welcome-delivery history.
+  commerce/backend-ui/2:
+    $include: src/commerce-backend-ui-2/ext.config.yaml
