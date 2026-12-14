@@ -5,6 +5,7 @@ hooks:
   pre-app-build: EXTENSION=backend-ui/2 npx aio-commerce-lib-app hooks pre-app-build
   pre-app-dev: EXTENSION=backend-ui/2 npx aio-commerce-lib-app hooks pre-app-dev
   pre-app-run: EXTENSION=backend-ui/2 npx aio-commerce-lib-app hooks pre-app-run
+  test: 'node --experimental-strip-types --test "src/commerce-backend-ui-2/**/*.test.ts"'
 
 operations:
   view:

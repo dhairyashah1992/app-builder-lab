@@ -1,6 +1,7 @@
 # The [pre-app-build] hooks are auto-generated. Do not remove or manually edit.
 hooks:
   pre-app-build: EXTENSION=configuration/1 npx aio-commerce-lib-app hooks pre-app-build
+  test: 'node -e "console.log(''configuration/1: generated actions only, no unit tests'')"'
 
 operations:
   # These worker processes definitions are auto-generated. Do not remove or manually edit.

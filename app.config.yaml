@@ -1,9 +1,14 @@
 application:
+  hooks:
+    # Run by `aio app test`; this block only declares Database Storage, so there is nothing to test here.
+    test: 'node -e "console.log(''application: database declaration only, no unit tests'')"'
   runtimeManifest:
     database:
       # Database Storage for welcome-delivery history (Stage). Region chosen once; reuse in every libDb.init().
       auto-provision: true
       region: amer
+    # Required by the app.config schema next to `database`; all actions live in the extensions below.
+    packages: {}
 
 extensions:
   # This extension is required for app management. Do not remove.

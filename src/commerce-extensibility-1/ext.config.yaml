@@ -2,6 +2,7 @@
 hooks:
   post-app-deploy: EXTENSION=extensibility/1 npx aio-commerce-lib-app hooks post-app-deploy
   pre-app-build: EXTENSION=extensibility/1 npx aio-commerce-lib-app hooks pre-app-build
+  test: 'node --experimental-strip-types --test "src/commerce-extensibility-1/**/*.test.ts"'
 
 operations:
   # These worker processes definitions are auto-generated. Do not remove or manually edit.
