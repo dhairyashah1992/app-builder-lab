@@ -20,16 +20,26 @@ runs:
         AIO_CLI_ROOT: ${{ inputs.aio-cli-root }}
       run: |
         set -euo pipefail
-        root="${AIO_CLI_ROOT:-$(npm root -g)/@adobe/aio-cli}"
-        test -d "$root" || { echo "::error::aio CLI not found at $root"; exit 1; }
+        if [ -n "${AIO_CLI_ROOT:-}" ]; then
+          root="$AIO_CLI_ROOT"
+        else
+          # aio-cli-setup-action runs `sudo npm install -g` on Ubuntu, so locate the CLI from the
+          # real `aio` binary (e.g. /usr/local/lib/node_modules/@adobe/aio-cli/bin/run).
+          aio_bin="$(command -v aio)" || { echo "::error::aio CLI is not on PATH"; exit 1; }
+          root="$(dirname "$(dirname "$(readlink -f "$aio_bin")")")"
+        fi
+        test -f "$root/package.json" || { echo "::error::aio CLI package not found at $root"; exit 1; }
+        SUDO=""
+        [ -w "$root" ] || SUDO="sudo"
         tmp="$(mktemp -d)"
         (cd "$tmp" && npm pack @lezer/lr@1.4.12 --silent >/dev/null)
         found=0
         while IFS= read -r pkg; do
           dir="$(dirname "$pkg")"
-          rm -rf "$dir" && mkdir -p "$dir"
-          tar -xzf "$tmp"/lezer-lr-1.4.12.tgz -C "$dir" --strip-components=1
-          echo "pinned @lezer/lr 1.4.12 at ${dir#$root/}"
+          $SUDO rm -rf "$dir"
+          $SUDO mkdir -p "$dir"
+          $SUDO tar -xzf "$tmp"/lezer-lr-1.4.12.tgz -C "$dir" --strip-components=1 --no-same-owner
+          echo "pinned @lezer/lr $(grep -m1 '"version"' "$dir/package.json" | tr -d ' ,') at ${dir#$root/}"
           found=$((found + 1))
         done < <(find "$root" -path '*/node_modules/@lezer/lr/package.json')
         [ "$found" -gt 0 ] || echo "::warning::no @lezer/lr found under $root (nothing pinned)"
