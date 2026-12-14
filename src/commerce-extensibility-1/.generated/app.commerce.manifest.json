@@ -1,4 +1,14 @@
 {
+  "adminUi": {
+    "menu": {
+      "aclProtected": true,
+      "description": "Read-only history of welcome notification attempts per customer.",
+      "id": "welcome_delivery_history",
+      "label": "Welcome Delivery History",
+      "pageTitle": "Welcome Delivery History",
+      "parentMenu": "customers"
+    }
+  },
   "businessConfig": {
     "schema": [
       {
@@ -16,6 +26,9 @@
           {
             "description": "Detects newly saved customer accounts for welcome notifications.",
             "fields": [
+              {
+                "name": "entity_id"
+              },
               {
                 "name": "email"
               },
@@ -37,6 +50,15 @@
           "description": "Customer account save notifications for the welcome service.",
           "label": "Customer Welcome Events"
         }
+      }
+    ]
+  },
+  "installation": {
+    "customInstallationSteps": [
+      {
+        "description": "Creates the Database Storage indexes for welcome-delivery history (unique attempt ID, customer newest-first).",
+        "name": "create-delivery-history-indexes",
+        "script": "./src/commerce-extensibility-1/installation/create-history-indexes.ts"
       }
     ]
   },

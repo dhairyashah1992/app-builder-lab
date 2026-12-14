@@ -1,0 +1,45 @@
+name: Pin known-bad transitive deps inside the global aio CLI
+description: >
+  Temporary workaround. @lezer/lr 1.4.14 (published 2026-12-14) makes Parcel's
+  @mischnic/json-sourcemap throw "Undefined dialect json specified", which fails
+  `aio app build` for web assets. Replaces every @lezer/lr copy inside the globally
+  installed @adobe/aio-cli with 1.4.12. Remove once a fixed @lezer/lr is released.
+
+inputs:
+  aio-cli-root:
+    description: Directory of the installed @adobe/aio-cli package (defaults to the global install).
+    required: false
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - name: Pin @lezer/lr 1.4.12 inside aio CLI
+      shell: bash
+      env:
+        AIO_CLI_ROOT: ${{ inputs.aio-cli-root }}
+      run: |
+        set -euo pipefail
+        if [ -n "${AIO_CLI_ROOT:-}" ]; then
+          root="$AIO_CLI_ROOT"
+        else
+          # aio-cli-setup-action runs `sudo npm install -g` on Ubuntu, so locate the CLI from the
+          # real `aio` binary (e.g. /usr/local/lib/node_modules/@adobe/aio-cli/bin/run).
+          aio_bin="$(command -v aio)" || { echo "::error::aio CLI is not on PATH"; exit 1; }
+          root="$(dirname "$(dirname "$(readlink -f "$aio_bin")")")"
+        fi
+        test -f "$root/package.json" || { echo "::error::aio CLI package not found at $root"; exit 1; }
+        SUDO=""
+        [ -w "$root" ] || SUDO="sudo"
+        tmp="$(mktemp -d)"
+        (cd "$tmp" && npm pack @lezer/lr@1.4.12 --silent >/dev/null)
+        found=0
+        while IFS= read -r pkg; do
+          dir="$(dirname "$pkg")"
+          $SUDO rm -rf "$dir"
+          $SUDO mkdir -p "$dir"
+          $SUDO tar -xzf "$tmp"/lezer-lr-1.4.12.tgz -C "$dir" --strip-components=1 --no-same-owner
+          echo "pinned @lezer/lr $(grep -m1 '"version"' "$dir/package.json" | tr -d ' ,') at ${dir#$root/}"
+          found=$((found + 1))
+        done < <(find "$root" -path '*/node_modules/@lezer/lr/package.json')
+        [ "$found" -gt 0 ] || echo "::warning::no @lezer/lr found under $root (nothing pinned)"

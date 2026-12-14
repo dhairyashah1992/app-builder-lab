@@ -45,3 +45,47 @@ test("retries transient create failures with a capped backoff", async () => {
   assert.equal(result, "cap-2");
   assert.equal(count, 3);
 });
+
+const timeoutError = () => Object.assign(new Error("The operation was aborted due to timeout"), { name: "TimeoutError" });
+
+test("upstream timeout is retried at most 3 times, then fails as create_capture", async () => {
+  let count = 0;
+  await assert.rejects(sendWelcomeCapture("https://aisenseapi.com/services/v1/webhook_capture", payload, async () => {
+    count++;
+    throw timeoutError();
+  }), (error: unknown) => error instanceof CaptureError && error.phase === "create_capture" && !error.captureId);
+  assert.equal(count, 3);
+});
+
+test("upstream timeout followed by success recovers", async () => {
+  let count = 0;
+  const result = await sendWelcomeCapture("https://aisenseapi.com/services/v1/webhook_capture", payload, async () => {
+    count++;
+    if (count === 1) throw timeoutError();
+    return new Response(JSON.stringify({ capture_id: "cap-3", update_url: "https://aisenseapi.com/update/3" }));
+  });
+  assert.equal(result, "cap-3");
+});
+
+for (const status of [400, 401, 403, 404, 422, 500]) {
+  test(`upstream rejection (HTTP ${status}) is not retried and fails as create_capture`, async () => {
+    let count = 0;
+    await assert.rejects(sendWelcomeCapture("https://aisenseapi.com/services/v1/webhook_capture", payload, async () => {
+      count++;
+      return new Response(JSON.stringify({ error: "rejected", echo: payload.email }), { status });
+    }), (error: unknown) => error instanceof CaptureError && error.phase === "create_capture" &&
+      !error.message.includes(payload.email));
+    assert.equal(count, 1);
+  });
+}
+
+test("upstream rejection of the update keeps the capture id and never retries", async () => {
+  let count = 0;
+  await assert.rejects(sendWelcomeCapture("https://aisenseapi.com/services/v1/webhook_capture", payload, async () => {
+    count++;
+    return count === 1
+      ? new Response(JSON.stringify({ capture_id: "cap-4", update_url: "https://aisenseapi.com/update/4" }))
+      : new Response("", { status: 422 });
+  }), (error: unknown) => error instanceof CaptureError && error.phase === "update_capture" && error.captureId === "cap-4");
+  assert.equal(count, 2);
+});

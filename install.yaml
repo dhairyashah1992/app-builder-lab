@@ -4,3 +4,6 @@ extensions:
 
   # This extension is required for business configuration. Do not remove.
   - extensionPointId: commerce/configuration/1
+
+  # Admin UI SDK (V2) page: read-only welcome-delivery history.
+  - extensionPointId: commerce/backend-ui/2

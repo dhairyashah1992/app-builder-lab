@@ -1,0 +1,54 @@
+name: Credential-free validation
+description: >
+  npm ci, typecheck, unit tests, generated App Management artifact check and secret scan.
+  Uses no secrets, so it is safe for fork pull requests. Writes evidence to ./evidence.
+
+runs:
+  using: composite
+  steps:
+    - name: Use Node.js 24 (matches the nodejs:24 action runtime)
+      uses: actions/setup-node@v4
+      with:
+        node-version: '24'
+        cache: npm
+
+    - name: npm ci
+      shell: bash
+      run: npm ci
+
+    - name: Typecheck
+      shell: bash
+      run: npm run typecheck
+
+    - name: Unit tests (npm test)
+      shell: bash
+      run: |
+        mkdir -p evidence
+        set -o pipefail
+        npm test 2>&1 | tee evidence/npm-test.txt
+
+    - name: Generated App Management artifacts match app.commerce.config
+      shell: bash
+      run: |
+        npx aio-commerce-lib-app generate all
+        if [ -n "$(git status --porcelain)" ]; then
+          echo "::error::Generated artifacts are out of date. Run 'npx aio-commerce-lib-app generate all' and commit the result."
+          git status --porcelain
+          git diff --stat
+          exit 1
+        fi
+
+    - name: No credential files are tracked
+      shell: bash
+      run: |
+        if git ls-files | grep -E '(^|/)(\.env(\..*)?|\.aio|workspace\.json|.*workspace.*\.json)$'; then
+          echo "::error::Credential files must never be committed."
+          exit 1
+        fi
+
+    - name: Secret scan (gitleaks, full history, values redacted)
+      shell: bash
+      run: |
+        docker run --rm -v "$PWD:/repo:ro" \
+          -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*' \
+          ghcr.io/gitleaks/gitleaks:v8.24.0 git /repo --redact --no-banner --exit-code 1
