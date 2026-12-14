@@ -3,7 +3,7 @@ import { MENU_CUSTOMERS } from "@adobe/aio-commerce-lib-admin-ui/menu";
 
 export default defineConfig({
   metadata: {
-    id: "customer-welcome-notifier",
+    id: "dhairya-customer-welcome-notifier",
     displayName: "Customer Welcome Notifier",
     description: "Notifies a simulated external welcome service when a new customer account is created via headless storefront registration.",
     version: "1.1.0",
