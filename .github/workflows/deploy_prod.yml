@@ -61,6 +61,8 @@ jobs:
         with:
           os: ubuntu-latest
           version: 11.x.x
+      - name: Pin aio CLI transitive deps (temporary @lezer/lr workaround)
+        uses: ./.github/actions/pin-aio-cli-deps
       - name: Auth
         uses: adobe/aio-apps-action@4.1.0
         with:
