@@ -17,6 +17,12 @@ No secret values are stored here. Values live only in GitHub Environment secrets
 
 `stage-deploy` (15): the same 14 plus `CUSTOMER_KEY_SECRET`.
 
+`stage-deploy` also needs 3 **environment variables** (not secrets; they are not sensitive), read by
+the aio-commerce-lib-app `post-app-deploy` hook:
+`AIO_PROJECT_ORG_NAME`, `AIO_PROJECT_TITLE`, `AIO_PROJECT_WORKSPACE_TITLE`.
+Get the values locally with `aio config get project.org.name`, `aio config get project.title`,
+`aio config get project.workspace.title`. The hook's org header reuses the `IMSORGID` secret.
+
 Source: Developer Console > project `746ChartreusePrimate` > workspace `Stage`, with
 App Builder Data Services API and I/O Management API (OAuth Server-to-Server).
 
