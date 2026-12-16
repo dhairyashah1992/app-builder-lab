@@ -136,6 +136,22 @@ jobs:
         with:
           os: ubuntu-latest
           command: build
+      - name: Check post-deploy hook context
+        env:
+          ORG_NAME: ${{ vars.AIO_PROJECT_ORG_NAME }}
+          PROJECT_TITLE: ${{ vars.AIO_PROJECT_TITLE }}
+          WORKSPACE_TITLE: ${{ vars.AIO_PROJECT_WORKSPACE_TITLE }}
+          HAS_IMS_ORG: ${{ secrets.IMSORGID != '' }}
+        run: |
+          missing=""
+          [ -n "$ORG_NAME" ] || missing="$missing AIO_PROJECT_ORG_NAME"
+          [ -n "$PROJECT_TITLE" ] || missing="$missing AIO_PROJECT_TITLE"
+          [ -n "$WORKSPACE_TITLE" ] || missing="$missing AIO_PROJECT_WORKSPACE_TITLE"
+          [ "$HAS_IMS_ORG" = "true" ] || missing="$missing IMSORGID(secret)"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing in this GitHub Environment:$missing (add under Settings > Environments > Environment variables)"
+            exit 1
+          fi
       - name: Deploy
         env:
           AIO_RUNTIME_NAMESPACE: ${{ secrets.AIO_RUNTIME_NAMESPACE }}
@@ -147,6 +163,12 @@ jobs:
           AIO_PROJECT_WORKSPACE_NAME: ${{ secrets.AIO_PROJECT_WORKSPACE_NAME }}
           AIO_PROJECT_WORKSPACE_DETAILS_SERVICES: ${{ secrets.AIO_PROJECT_WORKSPACE_DETAILS_SERVICES }}
           CUSTOMER_KEY_SECRET: ${{ secrets.CUSTOMER_KEY_SECRET }}
+          # Not in Adobe's generated contract, but read from the aio config by the
+          # aio-commerce-lib-app post-app-deploy hook (upgrade check -> installation action).
+          AIO_PROJECT_ORG_IMS__ORG__ID: ${{ secrets.IMSORGID }}
+          AIO_PROJECT_ORG_NAME: ${{ vars.AIO_PROJECT_ORG_NAME }}
+          AIO_PROJECT_TITLE: ${{ vars.AIO_PROJECT_TITLE }}
+          AIO_PROJECT_WORKSPACE_TITLE: ${{ vars.AIO_PROJECT_WORKSPACE_TITLE }}
         uses: adobe/aio-apps-action@4.1.0
         with:
           os: ubuntu-latest
