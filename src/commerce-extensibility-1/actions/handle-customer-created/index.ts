@@ -5,7 +5,7 @@ import {
   attemptId, customerKey, parseCustomerId, toEventTime,
   type DeliveryAttempt, type DeliveryStatus, type ErrorCategory,
 } from "../lib/history.ts";
-import { putCurrentStatus, withHistoryCollection, type CurrentStatus, type HistoryCollection } from "../lib/storage.ts";
+import { findAttempt, putCurrentStatus, withHistoryCollection, type CurrentStatus, type HistoryCollection } from "../lib/storage.ts";
 
 const DEFAULT_URL = "https://aisenseapi.com/services/v1/webhook_capture";
 /** A "received" attempt younger than this is treated as in flight by another invocation. */
@@ -36,7 +36,7 @@ type Dependencies = {
 
 function historyStore(collection: HistoryCollection): HistoryStore {
   return {
-    find: (id) => collection.findOne({ attempt_id: id }),
+    find: (id) => findAttempt(collection, id),
     save: async (attempt) => {
       await collection.updateOne({ attempt_id: attempt.attempt_id }, { $set: attempt }, { upsert: true });
     },
