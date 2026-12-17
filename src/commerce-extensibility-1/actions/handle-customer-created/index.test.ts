@@ -12,7 +12,7 @@ const NOW = new Date("2026-01-01T01:02:10.000Z");
 const KEY = customerKey("42", SECRET);
 const ID = attemptId(KEY, "2026-01-01T01:02:03.000Z");
 
-type Fail = Partial<Record<"open" | "find" | "save" | "state", boolean>>;
+type Fail = Partial<Record<"open" | "find" | "claim" | "save" | "state", boolean>>;
 
 function harness(opts: {
   readUrl?: () => Promise<string | null>;
@@ -27,7 +27,22 @@ function harness(opts: {
   const state = new Map<string, CurrentStatus>();
   const fail = opts.fail ?? {};
   const store: HistoryStore = {
-    find: async (id) => { if (fail.find) throw new Error("db down"); return rows.get(id) ?? null; },
+    find: async (id) => {
+      if (fail.find) throw new Error("db down");
+      const row = rows.get(id); // snapshot first, then yield: concurrent reads see the same state
+      await new Promise((r) => setImmediate(r));
+      return row ? { ...row } : null;
+    },
+    // Mirrors claimAttempt: insert-if-absent, or compare-and-set on the previously read row.
+    claim: async (a, previous) => {
+      if (fail.claim) throw new Error("db down");
+      const current = rows.get(a.attempt_id);
+      if (previous ? !current || current.status !== previous.status || current.updated_at !== previous.updated_at : current) {
+        return false;
+      }
+      rows.set(a.attempt_id, { ...a });
+      return true;
+    },
     save: async (a) => { if (fail.save) throw new Error("db down"); rows.set(a.attempt_id, { ...a }); },
   };
   const handler = createHandler({
@@ -133,6 +148,24 @@ test("duplicate delivery of the same event sends once and keeps one history row"
   assert.equal(h.state.get(KEY)?.status, "delivered");
 });
 
+test("two concurrent deliveries of the same new customer send exactly once", async () => {
+  // Real Stage case: Commerce emitted customer_save_commit_after twice for one signup
+  // (different event ids, same entity_id/created_at), delivered in the same moment.
+  const h = harness();
+  const results = await Promise.all([h.run(), h.run()]);
+  assert.equal(h.sent.length, 1);
+  assert.deepEqual(results.map((r) => r.statusCode).sort(), [200, 409]);
+  assert.equal(h.rows.size, 1);
+  assert.equal(h.rows.get(ID)?.status, "delivered");
+});
+
+test("two concurrent retries of a failed attempt send exactly once", async () => {
+  const h = harness({ rows: [attempt({ status: "failed", error_category: "capture_create_failed" })] });
+  const results = await Promise.all([h.run(), h.run()]);
+  assert.equal(h.sent.length, 1);
+  assert.deepEqual(results.map((r) => r.statusCode).sort(), [200, 409]);
+});
+
 test("redelivery while an attempt is in flight does not send", async () => {
   const h = harness({ rows: [attempt({ updated_at: new Date(NOW.getTime() - 1000).toISOString() })] });
   assert.deepEqual(await h.run(), { statusCode: 409, body: { error: "attempt_in_progress" } });
@@ -171,7 +204,7 @@ test("history connection failure returns an explicit error and never sends", asy
 });
 
 test("history write failure before sending returns an explicit error and never sends", async () => {
-  const h = harness({ fail: { save: true } });
+  const h = harness({ fail: { claim: true } });
   assert.deepEqual(await h.run(), { statusCode: 503, body: { error: "history_unavailable" } });
   assert.equal(h.sent.length, 0);
 });
