@@ -4,7 +4,7 @@
   "private": true,
   "dependencies": {
     "@adobe/aio-commerce-lib-admin-ui": "^1.1.0",
-    "@adobe/aio-commerce-lib-app": "^2.0.0",
+    "@adobe/aio-commerce-lib-app": "^2.3.0",
     "@adobe/aio-commerce-lib-config": "^1.10.0",
     "@adobe/aio-commerce-sdk": "^2.1.1",
     "@adobe/aio-lib-core-auth": "^1.2.0",
