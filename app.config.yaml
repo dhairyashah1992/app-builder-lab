@@ -1,7 +1,8 @@
 application:
   hooks:
     # Run by `aio app test`; this block only declares Database Storage, so there is nothing to test here.
-    test: 'node -e "console.log(''application: database declaration only, no unit tests'')"'
+    test: 'node -e "console.log(''application: database declaration only, no unit
+      tests'')"'
   runtimeManifest:
     database:
       # Database Storage for welcome-delivery history (Stage). Region chosen once; reuse in every libDb.init().
@@ -11,14 +12,14 @@ application:
     packages: {}
 
 extensions:
-  # This extension is required for app management. Do not remove.
-  commerce/extensibility/1:
-    $include: src/commerce-extensibility-1/ext.config.yaml
+  # Admin UI SDK (V2) page: read-only welcome-delivery history.
+  commerce/backend-ui/2:
+    $include: src/commerce-backend-ui-2/ext.config.yaml
 
   # This extension is required for business configuration. Do not remove.
   commerce/configuration/1:
     $include: src/commerce-configuration-1/ext.config.yaml
 
-  # Admin UI SDK (V2) page: read-only welcome-delivery history.
-  commerce/backend-ui/2:
-    $include: src/commerce-backend-ui-2/ext.config.yaml
+  # This extension is required for app management. Do not remove.
+  commerce/extensibility/1:
+    $include: src/commerce-extensibility-1/ext.config.yaml
