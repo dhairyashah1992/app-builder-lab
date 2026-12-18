@@ -6,7 +6,7 @@ export default defineConfig({
     id: "dhairya-customer-welcome-notifier",
     displayName: "Customer Welcome Notifier",
     description: "Notifies a simulated external welcome service when a new customer account is created via headless storefront registration.",
-    version: "1.1.0",
+    version: "1.1.1",
   },
   eventing: {
     commerce: [{
