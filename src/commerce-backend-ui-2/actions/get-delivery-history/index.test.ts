@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createHistoryHandler, DEFAULT_LIMIT, MAX_LIMIT, type HistoryFilter } from "./index.ts";
+import { createHistoryHandler, DEFAULT_LIMIT, MAX_LIMIT, menuRequiresAcl, type HistoryFilter } from "./index.ts";
 import { customerKey, type DeliveryAttempt } from "../../../commerce-extensibility-1/actions/lib/history.ts";
 
 const SECRET = "test-secret";
@@ -105,4 +105,11 @@ test("missing CUSTOMER_KEY_SECRET fails closed", async () => {
   const res = await h.run({ CUSTOMER_KEY_SECRET: "" });
   assert.equal(res.statusCode, 500);
   assert.equal(h.queries.length, 0);
+});
+
+test("ACL check applies only when the menu is aclProtected", () => {
+  assert.equal(menuRequiresAcl({ aclProtected: true }), true);
+  assert.equal(menuRequiresAcl({ aclProtected: false }), false);
+  assert.equal(menuRequiresAcl({}), false);
+  assert.equal(menuRequiresAcl(undefined), false);
 });
