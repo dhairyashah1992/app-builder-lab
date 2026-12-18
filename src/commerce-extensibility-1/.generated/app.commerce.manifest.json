@@ -1,11 +1,11 @@
 {
   "adminUi": {
     "menu": {
-      "aclProtected": true,
+      "aclProtected": false,
       "description": "Read-only history of welcome notification attempts per customer.",
-      "id": "welcome_delivery_history",
-      "label": "Welcome Delivery History",
-      "pageTitle": "Welcome Delivery History",
+      "id": "dhairya_welcome_delivery_history",
+      "label": "Welcome Delivery History - Dhairya",
+      "pageTitle": "Welcome Delivery History - Dhairya",
       "parentMenu": "customers"
     }
   },

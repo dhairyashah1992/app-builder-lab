@@ -32,8 +32,18 @@ type Dependencies = {
   log: (record: { operation: string; errorType: string }) => void;
 };
 
+/**
+ * The Admin ACL check applies only when the menu is ACL-protected in app.commerce.config.ts.
+ * With aclProtected false, Commerce creates no ACL resource for the menu, so checking it would
+ * deny everyone; access then rests on require-adobe-auth (a valid Commerce Admin IMS token).
+ */
+export function menuRequiresAcl(menu: { aclProtected?: boolean } | undefined): boolean {
+  return menu?.aclProtected === true;
+}
+
 const defaults: Dependencies = {
   checkAccess: async (params) => {
+    if (!menuRequiresAcl(appConfig.adminUi?.menu)) return true;
     const auth = getForwardedImsAuthProvider({ from: "headers", headers: params.__ow_headers ?? {} });
     const httpClient = await getCommerceClient(auth);
     const permissions = getAdminUiPermissionClient({ httpClient, cacheTtlMs: 60_000 });
