@@ -25,12 +25,12 @@ export default defineConfig({
   },
   adminUi: {
     menu: {
-      id: "welcome_delivery_history",
-      label: "Welcome Delivery History",
+      id: "dhairya_welcome_delivery_history",
+      label: "Welcome Delivery History - Dhairya",
       description: "Read-only history of welcome notification attempts per customer.",
-      pageTitle: "Welcome Delivery History",
+      pageTitle: "Welcome Delivery History - Dhairya",
       parentMenu: MENU_CUSTOMERS,
-      aclProtected: true,
+      aclProtected: false,
     },
   },
   installation: {
