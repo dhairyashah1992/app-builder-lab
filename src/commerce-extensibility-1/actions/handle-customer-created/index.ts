@@ -5,7 +5,7 @@ import {
   attemptId, customerKey, parseCustomerId, toEventTime,
   type DeliveryAttempt, type DeliveryStatus, type ErrorCategory,
 } from "../lib/history.ts";
-import { findAttempt, putCurrentStatus, withHistoryCollection, type CurrentStatus, type HistoryCollection } from "../lib/storage.ts";
+import { claimAttempt, findAttempt, putCurrentStatus, withHistoryCollection, type CurrentStatus, type HistoryCollection } from "../lib/storage.ts";
 
 const DEFAULT_URL = "https://aisenseapi.com/services/v1/webhook_capture";
 /** A "received" attempt younger than this is treated as in flight by another invocation. */
@@ -20,6 +20,8 @@ type Params = {
 /** Persistence for attempt history. Only the fields of DeliveryAttempt are ever written. */
 export type HistoryStore = {
   find: (attemptId: string) => Promise<DeliveryAttempt | null>;
+  /** Atomically takes ownership of an attempt; false if a concurrent invocation already did. */
+  claim: (attempt: DeliveryAttempt, previous: DeliveryAttempt | null) => Promise<boolean>;
   save: (attempt: DeliveryAttempt) => Promise<void>;
 };
 
@@ -37,6 +39,7 @@ type Dependencies = {
 function historyStore(collection: HistoryCollection): HistoryStore {
   return {
     find: (id) => findAttempt(collection, id),
+    claim: (attempt, previous) => claimAttempt(collection, attempt, previous),
     save: async (attempt) => {
       await collection.updateOne({ attempt_id: attempt.attempt_id }, { $set: attempt }, { upsert: true });
     },
@@ -126,11 +129,17 @@ export function createHandler(deps: Dependencies = defaults) {
           attempt_id: id, customer_key: key, status: "received", capture_id: null,
           event_time: eventTime, completed_at: null, error_category: null, updated_at: now.toISOString(),
         };
+        // Concurrent deliveries (Commerce can emit the same save twice in one moment) all read
+        // "no attempt yet"; only the invocation that wins the atomic claim may send.
+        let claimed: boolean;
         try {
-          await history.save(attempt);
+          claimed = await history.claim(attempt, existing);
         } catch (error) {
           deps.log({ operation: "write_history", errorType: errorType(error), attempt_id: id });
           return { statusCode: 503, body: { error: "history_unavailable" } };
+        }
+        if (!claimed) {
+          return { statusCode: 409, body: { error: "attempt_in_progress" } };
         }
         await syncState("received", null, attempt.updated_at);
 
